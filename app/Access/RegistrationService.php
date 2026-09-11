@@ -17,6 +17,7 @@ class RegistrationService
     public function __construct(
         protected UserRepo $userRepo,
         protected EmailConfirmationService $emailConfirmationService,
+        protected EmailAllowlist $emailAllowlist,
     ) {
     }
 
@@ -78,7 +79,10 @@ class RegistrationService
         $userEmail = $userData['email'];
         $authSystem = $socialAccount ? $socialAccount->driver : auth()->getDefaultDriver();
 
-        // Email restriction
+        // Email restrictions
+        if (!$this->emailAllowlist->allows($userEmail)) {
+            throw new UserRegistrationException(trans('auth.email_not_allowed'), '/login');
+        }
         $this->ensureEmailDomainAllowed($userEmail);
 
         // Ensure the user does not already exist

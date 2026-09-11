@@ -40,6 +40,7 @@ return [
     'register_confirm' => 'Please check your email and click the confirmation button to access :appName.',
     'registrations_disabled' => 'Registrations are currently disabled',
     'registration_email_domain_invalid' => 'That email domain does not have access to this application',
+    'email_not_allowed' => 'That email address does not have access to this application',
     'register_success' => 'Thanks for signing up! You are now registered and signed in.',
 
     // Login auto-initiation

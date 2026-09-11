@@ -4,6 +4,7 @@ namespace BookStack\Access;
 
 use BookStack\Access\Mfa\MfaSession;
 use BookStack\Activity\ActivityType;
+use BookStack\Exceptions\EmailNotAllowedException;
 use BookStack\Exceptions\LoginAttemptException;
 use BookStack\Exceptions\LoginAttemptInvalidUserException;
 use BookStack\Exceptions\StoppedAuthenticationException;
@@ -24,6 +25,7 @@ class LoginService
         protected MfaSession $mfaSession,
         protected EmailConfirmationService $emailConfirmationService,
         protected SocialDriverManager $socialDriverManager,
+        protected EmailAllowlist $emailAllowlist,
     ) {
     }
 
@@ -33,12 +35,16 @@ class LoginService
      * a reason to (MFA or Unconfirmed Email).
      * Returns a boolean to indicate the current login result.
      *
-     * @throws StoppedAuthenticationException|LoginAttemptInvalidUserException
+     * @throws StoppedAuthenticationException|LoginAttemptInvalidUserException|EmailNotAllowedException
      */
     public function login(User $user, string $method, bool $remember = false): void
     {
         if ($user->isGuest()) {
             throw new LoginAttemptInvalidUserException('Login not allowed for guest user');
+        }
+
+        if (!$this->emailAllowlist->allows($user->email)) {
+            throw new EmailNotAllowedException(trans('auth.email_not_allowed'), '/login');
         }
 
         if ($this->awaitingEmailConfirmation($user) || $this->needsMfaVerification($user)) {

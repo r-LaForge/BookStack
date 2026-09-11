@@ -17,6 +17,10 @@ return [
     // Works with saml2 or oidc auth methods.
     'auto_initiate' => env('AUTH_AUTO_INITIATE', false),
 
+    // Restrict use of the application to the given email addresses or domains.
+    // Comma separated, e.g. "jane@example.com,@example.org". Empty for no restriction.
+    'email_allowlist' => env('AUTH_EMAIL_ALLOWLIST', ''),
+
     // Authentication Defaults
     // This option controls the default authentication "guard" and password
     // reset options for your application.
